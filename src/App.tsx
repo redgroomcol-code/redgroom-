@@ -14,6 +14,9 @@ import {
   BookOpen,
   Compass,
   Droplets,
+  Truck,
+  Zap,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   FranchiseLead,
@@ -41,11 +44,12 @@ const STORAGE_KEYS = {
   GALLERY: 'redgroom_gallery_v1',
 };
 
-export type SimpleTabId = 'todo' | 'inicio' | 'modelo' | 'proceso' | 'faq' | 'contacto';
+export type SimpleTabId = 'todo' | 'inicio' | 'modelo' | 'movil' | 'proceso' | 'faq' | 'contacto';
 
 const TABS: { id: SimpleTabId; label: string }[] = [
   { id: 'todo', label: 'Inicio' },
-  { id: 'modelo', label: 'Qué Incluye' },
+  { id: 'modelo', label: 'Spa Fijo' },
+  { id: 'movil', label: 'Franquicia Móvil' },
   { id: 'proceso', label: 'Cómo Funciona' },
   { id: 'faq', label: 'Preguntas' },
   { id: 'contacto', label: 'Solicitar Información' },
@@ -76,7 +80,15 @@ export default function App() {
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.CONFIG);
-      return saved ? { ...INITIAL_SITE_CONFIG, ...JSON.parse(saved) } : INITIAL_SITE_CONFIG;
+      if (!saved) return INITIAL_SITE_CONFIG;
+      const parsed = { ...INITIAL_SITE_CONFIG, ...JSON.parse(saved) };
+      if (parsed.whatsappNumber === '573001234567') {
+        parsed.whatsappNumber = INITIAL_SITE_CONFIG.whatsappNumber;
+      }
+      if (parsed.contactPhone === '+57 (601) 580 9400') {
+        parsed.contactPhone = INITIAL_SITE_CONFIG.contactPhone;
+      }
+      return parsed;
     } catch {
       return INITIAL_SITE_CONFIG;
     }
@@ -85,7 +97,11 @@ export default function App() {
   const [gallery, setGallery] = useState<GalleryItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.GALLERY);
-      return saved ? JSON.parse(saved) : INITIAL_GALLERY;
+      if (!saved) return INITIAL_GALLERY;
+      const parsed: GalleryItem[] = JSON.parse(saved);
+      const existingIds = new Set(parsed.map((item) => item.id));
+      const missingDefaults = INITIAL_GALLERY.filter((item) => !existingIds.has(item.id));
+      return [...parsed, ...missingDefaults];
     } catch {
       return INITIAL_GALLERY;
     }
@@ -161,7 +177,9 @@ export default function App() {
     }, 20);
   };
 
-  const cleanWaNumber = siteConfig.whatsappNumber.replace(/\D/g, '') || '573001234567';
+  const rawWaNumber = siteConfig.whatsappNumber.replace(/\D/g, '');
+  const cleanWaNumber =
+    !rawWaNumber || rawWaNumber === '573001234567' ? '573125559990' : rawWaNumber;
 
   const getWhatsAppUrl = (customMessage?: string) => {
     const text = encodeURIComponent(
@@ -234,9 +252,12 @@ export default function App() {
 
   const showHeroAndAbout = activeTab === 'todo' || activeTab === 'inicio';
   const showModelAndIncludes = activeTab === 'todo' || activeTab === 'modelo';
+  const showMobileFranchise = activeTab === 'todo' || activeTab === 'movil';
   const showProcessAndGallery = activeTab === 'todo' || activeTab === 'proceso';
   const showFaq = activeTab === 'todo' || activeTab === 'faq';
   const showContact = activeTab === 'todo' || activeTab === 'contacto';
+
+  const mobileGalleryItem = gallery.find((g) => g.id === 'gal-7');
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F9FC] text-[#0F1E2E]">
@@ -592,6 +613,266 @@ export default function App() {
           </>
         )}
 
+        {/* 2B. MICROFRANQUICIA MÓVIL GROOMRED */}
+        {showMobileFranchise && (
+          <section
+            id="franquicia-movil"
+            className="py-16 px-4 sm:px-6 bg-[#EDF3F8]/70 border-b border-[#D6E2EE]"
+          >
+            <div className="max-w-6xl mx-auto space-y-12">
+              {/* Presentación principal de la Unidad Móvil */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#0B2545] text-white rounded-2xl p-6 sm:p-10 shadow-xl">
+                <div className="lg:col-span-6 space-y-5">
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#7DD3FC]">
+                    <Truck className="w-4 h-4" />
+                    <span>Nueva Modalidad · Llave en Mano</span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                    Microfranquicia Móvil GroomRed
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#D4E6F7] leading-relaxed">
+                    Lleva la estética canina profesional directamente a la puerta de tus clientes,
+                    sin pagar arriendo de local. Montada sobre un motocarro{' '}
+                    <strong className="text-white">Ceronte Tricargo 200</strong>, combina agilidad
+                    urbana con el equipamiento completo de una peluquería canina profesional.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHasPremises('Interesado en Microfranquicia Móvil (sin local)');
+                        selectTab('contacto', 'formulario');
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold text-[#0B2545] bg-[#7DD3FC] rounded-lg hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      QUIERO MI UNIDAD MÓVIL
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <a
+                      href={getWhatsAppUrl(
+                        'Hola GroomRed, quiero información sobre la Microfranquicia Móvil sobre motocarro Ceronte Tricargo 200 (inversión, tiempos de entrega y disponibilidad).'
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => logEvent('whatsapp_click', { location: 'mobile_franchise' })}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      WhatsApp: 312 555 9990
+                    </a>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6">
+                  <div className="rounded-xl overflow-hidden border border-white/15 bg-[#061527] aspect-16/10">
+                    <StudioVisual
+                      variant="mobile_unit"
+                      customImageUrl={
+                        mobileGalleryItem?.customImageUrl || '/assets/aistudio/image_a7824989.png'
+                      }
+                      customVideoUrl={mobileGalleryItem?.customVideoUrl}
+                      alt="Microfranquicia Móvil GroomRed sobre motocarro Ceronte Tricargo 200"
+                      className="w-full h-full"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* ¿Por qué invertir en una unidad móvil GroomRed? */}
+              <div className="space-y-5">
+                <div className="max-w-2xl space-y-1.5">
+                  <div className="text-xs font-semibold text-[#1D4ED8]">
+                    Ventajas del Modelo Móvil
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-bold text-[#0F1E2E]">
+                    ¿Por qué invertir en una unidad móvil GroomRed?
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {[
+                    {
+                      title: 'Cero costos de arriendo',
+                      desc: 'Olvídate de contratos comerciales costosos, administración y servicios públicos fijos. Tu peluquería viaja contigo hacia donde están los clientes.',
+                    },
+                    {
+                      title: 'Máxima agilidad urbana',
+                      desc: 'Formato compacto que circula con facilidad por barrios residenciales y se estaciona frente a casas o conjuntos donde una van tradicional no cabe.',
+                    },
+                    {
+                      title: 'Comodidad total para las mascotas',
+                      desc: 'Atención personalizada uno a uno, sin jaulas de espera, sin estrés por traslados y a la vista de sus dueños por su ventana panorámica abatible.',
+                    },
+                    {
+                      title: 'Marca con alto impacto visual',
+                      desc: 'Identidad corporativa GroomRed – Red de Microfranquicias que funciona como una valla publicitaria rodante que atrae clientes en cada servicio.',
+                    },
+                  ].map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-5 bg-white rounded-xl border border-[#D6E2EE] space-y-2"
+                    >
+                      <div className="font-mono text-xs font-bold text-[#1D4ED8]">
+                        0{idx + 1}
+                      </div>
+                      <h4 className="text-base font-bold text-[#0F1E2E]">{item.title}</h4>
+                      <p className="text-xs sm:text-sm text-[#4A607A] leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ¿Qué incluye tu unidad móvil? */}
+              <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#D6E2EE] space-y-6">
+                <div className="max-w-3xl space-y-1.5">
+                  <div className="text-xs font-semibold text-[#1D4ED8]">
+                    Ficha Técnica y Equipamiento
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-bold text-[#0F1E2E]">
+                    ¿Qué incluye tu unidad móvil?
+                  </h3>
+                  <p className="text-sm text-[#4A607A]">
+                    Distribución ergonómica que separa la zona húmeda de la zona seca, optimizando
+                    el espacio interior y la estabilidad en ruta:
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {[
+                    {
+                      title: 'Vehículo base',
+                      desc: 'Motocarro de carga Ceronte Tricargo 200 refrigerado por aceite, reconocido por su fuerza, bajo consumo de combustible y mantenimiento económico.',
+                    },
+                    {
+                      title: 'Cabina profesional a medida',
+                      desc: 'Estructura liviana e impermeable con piso antideslizante, iluminación LED, ventana lateral abatible (visera y ventilación) y puertas traseras de doble hoja con apertura total.',
+                    },
+                    {
+                      title: 'Zona húmeda al fondo',
+                      desc: 'Tina de baño en acero inoxidable ubicada transversalmente para aprovechar el ancho útil y bañar razas pequeñas, medianas y grandes con comodidad.',
+                    },
+                    {
+                      title: 'Zona seca de grooming',
+                      desc: 'Mesa abatible de acero inoxidable con brazo sujetador, repisas organizadoras y secadora profesional de alta potencia.',
+                    },
+                    {
+                      title: 'Autonomía hidráulica y térmica',
+                      desc: 'Tanques independientes de agua limpia y aguas grises bajo el chasis, bomba presurizadora de 12 V, calentador de paso para agua tibia y extractor de techo para evacuar vapor.',
+                    },
+                    {
+                      title: 'Sistema eléctrico versátil',
+                      desc: 'Configurado para conexión directa a toma de 110 V del cliente o preparado para operar de forma 100 % autónoma con planta eléctrica inverter silenciosa.',
+                    },
+                    {
+                      title: 'Brandeo integral',
+                      desc: 'Rotulación exterior en vinilo de alta durabilidad con el logo de GroomRed y línea directa de agendamiento por WhatsApp.',
+                    },
+                  ].map((spec, i) => (
+                    <div
+                      key={i}
+                      className="p-4 rounded-xl bg-[#F6F9FC] border border-[#D6E2EE] space-y-1.5"
+                    >
+                      <div className="flex items-center gap-2 text-sm font-bold text-[#0B2545]">
+                        <Check className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+                        <span>{spec.title}</span>
+                      </div>
+                      <p className="text-xs text-[#4A607A] leading-relaxed pl-6">{spec.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ¿Cómo empiezas a operar? (4 pasos) + Cierre directo */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-8 bg-white rounded-2xl border border-[#D6E2EE] p-6 sm:p-8 space-y-5">
+                  <div className="space-y-1">
+                    <div className="text-xs font-semibold text-[#1D4ED8]">Puesta en Marcha</div>
+                    <h3 className="text-xl font-bold text-[#0F1E2E]">¿Cómo empiezas a operar?</h3>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {[
+                      {
+                        n: '01',
+                        t: 'Postulación y asesoría',
+                        d: 'Conversamos sobre tu ciudad, zona de operación y el plan de inversión que mejor se ajusta a tu presupuesto.',
+                      },
+                      {
+                        n: '02',
+                        t: 'Alistamiento de tu unidad',
+                        d: 'Entregamos el motocarro adaptado, equipado y brandeado bajo los estándares operativos y visuales de la red.',
+                      },
+                      {
+                        n: '03',
+                        t: 'Capacitación y puesta en marcha',
+                        d: 'Recibes los protocolos de atención, higiene, manejo de equipos y gestión de agenda para iniciar desde el primer día.',
+                      },
+                      {
+                        n: '04',
+                        t: 'Crecimiento en red',
+                        d: 'Formas parte de la Red de Microfranquicias GroomRed, apalancándote en una marca diseñada para generar confianza inmediata.',
+                      },
+                    ].map((st) => (
+                      <div
+                        key={st.n}
+                        className="p-4 rounded-xl bg-[#F6F9FC] border border-[#D6E2EE] space-y-1"
+                      >
+                        <div className="font-mono text-xs font-bold text-[#1D4ED8]">
+                          PASO {st.n}
+                        </div>
+                        <div className="text-sm font-bold text-[#0F1E2E]">{st.t}</div>
+                        <p className="text-xs text-[#4A607A] leading-relaxed">{st.d}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-4 bg-[#0B2545] text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                  <div className="space-y-3">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7DD3FC]">
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>Atención Directa</span>
+                    </div>
+                    <h3 className="text-xl font-bold leading-snug">
+                      ¿Listo para tener tu propia peluquería canina móvil?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#D4E6F7] leading-relaxed">
+                      Conoce los detalles de inversión, tiempos de entrega y disponibilidad en tu
+                      ciudad.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <a
+                      href={getWhatsAppUrl(
+                        'Hola GroomRed, estoy interesado en la Microfranquicia Móvil GroomRed. Quisiera conocer detalles de inversión, tiempos de entrega y disponibilidad en mi ciudad.'
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => logEvent('whatsapp_click', { location: 'mobile_cta_box' })}
+                      className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-xs sm:text-sm font-bold text-[#0B2545] bg-[#7DD3FC] rounded-lg hover:bg-white transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      WhatsApp: 312 555 9990
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHasPremises('Interesado en Microfranquicia Móvil (sin local)');
+                        selectTab('contacto', 'formulario');
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-white bg-white/10 border border-white/20 rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
+                    >
+                      <Zap className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                      Solicitar propuesta por formulario
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* 3. CÓMO FUNCIONA (6 PASOS) Y GALERÍA */}
         {showProcessAndGallery && (
           <section className="py-16 px-4 sm:px-6 bg-[#F6F9FC] border-b border-[#D6E2EE]">
@@ -649,31 +930,39 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Galería Compacta de 3 Vistas Clave */}
+              {/* Galería Compacta y Nuevos Ítems con Foto o Video */}
               <div className="space-y-4 pt-4">
                 <h3 className="text-lg font-bold text-[#0F1E2E]">
                   Nuestros espacios y estaciones de trabajo
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                  {gallery.slice(0, 3).map((item) => (
-                    <div
-                      key={item.id}
-                      className="bg-white rounded-xl border border-[#D6E2EE] overflow-hidden"
-                    >
-                      <div className="h-48 w-full border-b border-[#D6E2EE]">
-                        <StudioVisual
-                          variant={item.visualType}
-                          customImageUrl={item.customImageUrl}
-                          alt={item.title}
-                          className="w-full h-full"
-                        />
+                  {gallery
+                    .filter(
+                      (item, idx) =>
+                        idx < 3 ||
+                        Boolean(item.customVideoUrl?.trim()) ||
+                        item.id.startsWith('gal-custom-')
+                    )
+                    .map((item) => (
+                      <div
+                        key={item.id}
+                        className="bg-white rounded-xl border border-[#D6E2EE] overflow-hidden"
+                      >
+                        <div className="h-48 w-full border-b border-[#D6E2EE]">
+                          <StudioVisual
+                            variant={item.visualType}
+                            customImageUrl={item.customImageUrl}
+                            customVideoUrl={item.customVideoUrl}
+                            alt={item.title}
+                            className="w-full h-full"
+                          />
+                        </div>
+                        <div className="p-4">
+                          <div className="text-sm font-bold text-[#0F1E2E]">{item.title}</div>
+                          <p className="text-xs text-[#4A607A] mt-1">{item.subtitle}</p>
+                        </div>
                       </div>
-                      <div className="p-4">
-                        <div className="text-sm font-bold text-[#0F1E2E]">{item.title}</div>
-                        <p className="text-xs text-[#4A607A] mt-1">{item.subtitle}</p>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </div>
             </div>
@@ -871,13 +1160,16 @@ export default function App() {
                       </div>
                       <div>
                         <label className="block text-xs font-bold mb-1">
-                          ¿Dispones de un local?
+                          Modalidad / ¿Dispones de un local?
                         </label>
                         <select
                           value={hasPremises}
                           onChange={(e) => setHasPremises(e.target.value)}
                           className="w-full px-3 py-2.5 text-sm bg-[#F6F9FC] border border-[#D6E2EE] rounded-lg"
                         >
+                          <option value="Interesado en Microfranquicia Móvil (sin local)">
+                            Microfranquicia Móvil (sin local)
+                          </option>
                           <option value="Sí, dispongo de local">Sí, tengo local</option>
                           <option value="En búsqueda activa de local">Estoy buscando local</option>
                           <option value="Aún no tengo local">Aún no tengo local</option>

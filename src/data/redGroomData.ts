@@ -35,8 +35,9 @@ export interface GalleryItem {
   category: 'Spas & Estaciones' | 'Antes y Después' | 'Groomers en Acción' | 'Cosmética & Equipos' | 'Experiencias';
   subtitle: string;
   specLabel: string;
-  visualType: 'hero_spa' | 'bath_station' | 'groomtek_table' | 'cosmetics_line' | 'before_after' | 'client_experience';
+  visualType: 'hero_spa' | 'bath_station' | 'groomtek_table' | 'cosmetics_line' | 'before_after' | 'client_experience' | 'mobile_unit';
   customImageUrl?: string;
+  customVideoUrl?: string;
 }
 
 export interface SiteConfig {
@@ -62,9 +63,9 @@ export const INITIAL_SITE_CONFIG: SiteConfig = {
     'Únete a RED GROOM y desarrolla tu propio negocio de estética y bienestar para mascotas con el respaldo de una red profesional.',
   centralConcept: 'RED GROOM – Tu propio Spa Grooming, respaldado por una red profesional.',
   complementarySlogan: 'Transforma tu pasión por las mascotas en un negocio profesional.',
-  whatsappNumber: '573001234567',
+  whatsappNumber: '573125559990',
   contactEmail: 'redgroomcol@gmail.com',
-  contactPhone: '+57 (601) 580 9400',
+  contactPhone: '+57 312 555 9990',
   geographicCoverage: 'Expansión Nacional · Principales ciudades y cabeceras departamentales',
   instagramHandle: '@redgroom.oficial',
   facebookHandle: '/RedGroomFranquicias',
@@ -200,6 +201,15 @@ export const INITIAL_GALLERY: GalleryItem[] = [
     subtitle: 'Zona de recepción corporativa donde el tutor percibe transparencia, orden y respaldo de marca.',
     specLabel: 'Identidad Corporativa · Experiencia del Tutor',
     visualType: 'client_experience',
+  },
+  {
+    id: 'gal-7',
+    title: 'Microfranquicia Móvil GroomRed',
+    category: 'Spas & Estaciones',
+    subtitle: 'Unidad móvil montada sobre motocarro Ceronte Tricargo 200 con zona húmeda y seca separadas.',
+    specLabel: 'Llave en Mano · Cero Arriendo',
+    visualType: 'mobile_unit',
+    customImageUrl: '/assets/aistudio/image_a7824989.png',
   },
 ];
 

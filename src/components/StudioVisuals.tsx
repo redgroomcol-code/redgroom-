@@ -13,19 +13,64 @@ interface StudioSceneProps {
     | 'service_cosmetics'
     | 'service_hydration'
     | 'service_coat'
-    | 'service_wellness';
+    | 'service_wellness'
+    | 'mobile_unit';
   customImageUrl?: string;
+  customVideoUrl?: string;
   alt: string;
   className?: string;
 }
 
+const getEmbedVideoUrl = (url: string): string | null => {
+  const trimmed = url.trim();
+  const ytMatch = trimmed.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/
+  );
+  if (ytMatch?.[1]) {
+    return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+  }
+  const vimeoMatch = trimmed.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeoMatch?.[1]) {
+    return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+  }
+  return null;
+};
+
 export const StudioVisual: React.FC<StudioSceneProps> = ({
   variant,
   customImageUrl,
+  customVideoUrl,
   alt,
   className = '',
 }) => {
   const [imgError, setImgError] = useState(false);
+
+  const trimmedVideoUrl = customVideoUrl?.trim();
+  if (trimmedVideoUrl) {
+    const embedUrl = getEmbedVideoUrl(trimmedVideoUrl);
+    return (
+      <div className={`relative overflow-hidden bg-[#061527] ${className}`}>
+        {embedUrl ? (
+          <iframe
+            src={embedUrl}
+            title={alt}
+            className="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <video
+            src={trimmedVideoUrl}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={alt}
+            className="w-full h-full object-cover bg-black"
+          />
+        )}
+      </div>
+    );
+  }
 
   const defaultVariantImages: Partial<Record<StudioSceneProps['variant'], string>> = {
     hero_spa: '/assets/aistudio/image_dba75e9a.png',
@@ -36,6 +81,7 @@ export const StudioVisual: React.FC<StudioSceneProps> = ({
     service_cosmetics: '/assets/aistudio/image_12fe1088.png',
     service_hydration: '/assets/aistudio/image_12fe1088.png',
     service_coat: '/assets/aistudio/image_12fe1088.png',
+    mobile_unit: '/assets/aistudio/image_a7824989.png',
   };
 
   const resolvedImageUrl = customImageUrl || defaultVariantImages[variant];

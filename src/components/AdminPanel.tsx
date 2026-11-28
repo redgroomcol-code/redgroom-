@@ -95,6 +95,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [newFaqAnswer, setNewFaqAnswer] = useState('');
   const [newFaqCategory, setNewFaqCategory] = useState('Condiciones Comerciales');
 
+  // New Gallery Item (photo or video) state
+  const [newItemTitle, setNewItemTitle] = useState('');
+  const [newItemSubtitle, setNewItemSubtitle] = useState('');
+  const [newItemVideoUrl, setNewItemVideoUrl] = useState('');
+  const [newItemImageUrl, setNewItemImageUrl] = useState('');
+
   useEffect(() => {
     const unsubscribe = initAuth(
       (user, token) => {
@@ -288,6 +294,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         setConfirmDialog(null);
       },
     });
+  };
+
+  const handleAddGalleryItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newItemTitle.trim() || (!newItemVideoUrl.trim() && !newItemImageUrl.trim())) return;
+    const newItem: GalleryItem = {
+      id: `gal-custom-${Date.now()}`,
+      title: newItemTitle.trim(),
+      category: 'Spas & Estaciones',
+      subtitle:
+        newItemSubtitle.trim() ||
+        'Nuevo equipamiento o ítem operativo integrado al modelo RED GROOM.',
+      specLabel: newItemVideoUrl.trim() ? 'Video Demostrativo' : 'Nuevo Ítem',
+      visualType: 'client_experience',
+      customImageUrl: newItemImageUrl.trim() || undefined,
+      customVideoUrl: newItemVideoUrl.trim() || undefined,
+    };
+    onUpdateGallery([...gallery, newItem]);
+    setNewItemTitle('');
+    setNewItemSubtitle('');
+    setNewItemVideoUrl('');
+    setNewItemImageUrl('');
   };
 
   return (
@@ -815,29 +843,107 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
                 </div>
 
-                {/* Custom Image URL overrides for Gallery */}
-                <div className="pt-4 border-t border-[#D6E2EE]">
-                  <h4 className="text-xs font-bold text-[#0F1E2E] mb-2">
-                    Personalizar Imágenes de Galería (URL opcional con respaldo automático)
+                {/* Gallery & Video Manager */}
+                <div className="pt-4 border-t border-[#D6E2EE] space-y-4">
+                  <h4 className="text-xs font-bold text-[#0F1E2E]">
+                    Galería y Videos de Ítems de la Franquicia (YouTube, Vimeo, MP4 o Foto)
                   </h4>
-                  <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+
+                  <form
+                    onSubmit={handleAddGalleryItem}
+                    className="p-3 bg-[#F6F9FC] border border-[#D6E2EE] rounded-lg space-y-2"
+                  >
+                    <div className="text-xs font-semibold text-[#0B2545]">
+                      + Agregar nuevo ítem con video o foto
+                    </div>
+                    <input
+                      type="text"
+                      value={newItemTitle}
+                      onChange={(e) => setNewItemTitle(e.target.value)}
+                      placeholder="Nombre del nuevo ítem (ej. Cabina de Secado Silenciosa)"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D6E2EE] rounded-md"
+                      required
+                    />
+                    <input
+                      type="text"
+                      value={newItemSubtitle}
+                      onChange={(e) => setNewItemSubtitle(e.target.value)}
+                      placeholder="Descripción breve (opcional)"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D6E2EE] rounded-md"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="url"
+                        value={newItemVideoUrl}
+                        onChange={(e) => setNewItemVideoUrl(e.target.value)}
+                        placeholder="URL de Video (YouTube, Vimeo o MP4)"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D6E2EE] rounded-md"
+                      />
+                      <input
+                        type="url"
+                        value={newItemImageUrl}
+                        onChange={(e) => setNewItemImageUrl(e.target.value)}
+                        placeholder="o URL de Imagen (opcional)"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#D6E2EE] rounded-md"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#1D4ED8] rounded-md hover:bg-[#1E40AF] transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Agregar ítem a la página
+                    </button>
+                  </form>
+
+                  <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
                     {gallery.map((item) => (
-                      <div key={item.id} className="flex items-center gap-2">
-                        <span className="text-xs font-medium text-[#4A607A] w-44 truncate shrink-0">
-                          {item.title}
-                        </span>
-                        <input
-                          type="url"
-                          value={item.customImageUrl || ''}
-                          onChange={(e) => {
-                            const next = gallery.map((g) =>
-                              g.id === item.id ? { ...g, customImageUrl: e.target.value } : g
-                            );
-                            onUpdateGallery(next);
-                          }}
-                          placeholder="URL de fotografía personalizada (opcional)"
-                          className="flex-1 px-2.5 py-1 text-xs bg-[#F6F9FC] border border-[#D6E2EE] rounded-md"
-                        />
+                      <div
+                        key={item.id}
+                        className="p-2.5 bg-[#F6F9FC] border border-[#D6E2EE] rounded-lg space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#0F1E2E] truncate">
+                            {item.title}
+                          </span>
+                          {item.id.startsWith('gal-custom-') && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onUpdateGallery(gallery.filter((g) => g.id !== item.id))
+                              }
+                              className="text-xs text-red-600 hover:underline shrink-0"
+                            >
+                              Quitar
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            type="url"
+                            value={item.customVideoUrl || ''}
+                            onChange={(e) => {
+                              const next = gallery.map((g) =>
+                                g.id === item.id ? { ...g, customVideoUrl: e.target.value } : g
+                              );
+                              onUpdateGallery(next);
+                            }}
+                            placeholder="URL de video (YouTube / MP4)"
+                            className="px-2.5 py-1 text-xs bg-white border border-[#D6E2EE] rounded-md"
+                          />
+                          <input
+                            type="url"
+                            value={item.customImageUrl || ''}
+                            onChange={(e) => {
+                              const next = gallery.map((g) =>
+                                g.id === item.id ? { ...g, customImageUrl: e.target.value } : g
+                              );
+                              onUpdateGallery(next);
+                            }}
+                            placeholder="URL de fotografía (opcional)"
+                            className="px-2.5 py-1 text-xs bg-white border border-[#D6E2EE] rounded-md"
+                          />
+                        </div>
                       </div>
                     ))}
                   </div>
