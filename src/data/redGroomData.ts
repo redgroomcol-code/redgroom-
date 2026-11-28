@@ -209,7 +209,7 @@ export const INITIAL_GALLERY: GalleryItem[] = [
     subtitle: 'Unidad móvil montada sobre motocarro Ceronte Tricargo 200 con zona húmeda y seca separadas.',
     specLabel: 'Llave en Mano · Cero Arriendo',
     visualType: 'mobile_unit',
-    customImageUrl: '/assets/aistudio/image_a7824989.png',
+    customImageUrl: '/assets/aistudio/image_f8e48406.png',
   },
 ];
 

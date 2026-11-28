@@ -98,7 +98,11 @@ export default function App() {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.GALLERY);
       if (!saved) return INITIAL_GALLERY;
-      const parsed: GalleryItem[] = JSON.parse(saved);
+      const parsed: GalleryItem[] = JSON.parse(saved).map((item: GalleryItem) =>
+        item.id === 'gal-7' && item.customImageUrl === '/assets/aistudio/image_a7824989.png'
+          ? { ...item, customImageUrl: '/assets/aistudio/image_f8e48406.png' }
+          : item
+      );
       const existingIds = new Set(parsed.map((item) => item.id));
       const missingDefaults = INITIAL_GALLERY.filter((item) => !existingIds.has(item.id));
       return [...parsed, ...missingDefaults];
@@ -289,9 +293,9 @@ export default function App() {
             aria-label="Ir al inicio de RED GROOM"
           >
             <img
-              src="/assets/aistudio/Gemini_Generated_Image_lpla4wlpla4wlpla_593d66a4.jfif"
-              alt="GroomRed – Red de Microfranquicias"
-              className="h-14 sm:h-16 w-44 sm:w-52 object-cover object-center rounded-md"
+              src="/assets/aistudio/image_af42bd35.png"
+              alt="RedGroom – Red de Microfranquicias"
+              className="h-14 sm:h-16 w-auto max-w-[210px] object-contain rounded-md"
             />
           </button>
 
@@ -668,7 +672,7 @@ export default function App() {
                     <StudioVisual
                       variant="mobile_unit"
                       customImageUrl={
-                        mobileGalleryItem?.customImageUrl || '/assets/aistudio/image_a7824989.png'
+                        mobileGalleryItem?.customImageUrl || '/assets/aistudio/image_f8e48406.png'
                       }
                       customVideoUrl={mobileGalleryItem?.customVideoUrl}
                       alt="Microfranquicia Móvil GroomRed sobre motocarro Ceronte Tricargo 200"
@@ -1239,9 +1243,9 @@ export default function App() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex flex-wrap items-center gap-4">
             <img
-              src="/assets/aistudio/Gemini_Generated_Image_lpla4wlpla4wlpla_593d66a4.jfif"
-              alt="GroomRed – Red de Microfranquicias"
-              className="h-12 w-36 object-cover object-center rounded"
+              src="/assets/aistudio/image_af42bd35.png"
+              alt="RedGroom – Red de Microfranquicias"
+              className="h-12 w-auto max-w-[160px] object-contain rounded"
             />
             <span className="hidden sm:inline">·</span>
             <span className="flex items-center gap-1">

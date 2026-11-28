@@ -81,7 +81,7 @@ export const StudioVisual: React.FC<StudioSceneProps> = ({
     service_cosmetics: '/assets/aistudio/image_12fe1088.png',
     service_hydration: '/assets/aistudio/image_12fe1088.png',
     service_coat: '/assets/aistudio/image_12fe1088.png',
-    mobile_unit: '/assets/aistudio/image_a7824989.png',
+    mobile_unit: '/assets/aistudio/image_f8e48406.png',
   };
 
   const resolvedImageUrl = customImageUrl || defaultVariantImages[variant];
